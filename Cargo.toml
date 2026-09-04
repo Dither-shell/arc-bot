@@ -1,0 +1,63 @@
+[package]
+name = "loftie"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+authors = ["Loftie"]
+license = "MIT OR Apache-2.0"
+description = "High-performance, idiomatic Discord bot built on the twilight-rs ecosystem"
+
+[dependencies]
+# Twilight ecosystem
+twilight-gateway = "0.17"
+twilight-http = "0.17"
+twilight-model = "0.17"
+twilight-cache-inmemory = "0.17"
+twilight-util = { version = "0.17", features = ["builder"] }
+
+# Async runtime & utilities
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-util = "0.7"
+futures-util = "0.3"
+
+# HTTP client & Regex
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+regex = "1.10"
+
+# TLS & Crypto
+rustls = { version = "0.23", features = ["ring"] }
+
+# Serialization & configuration
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+dotenvy = "0.15"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+
+# Concurrent data structures
+dashmap = "6.1"
+
+# Diagnostics & Error Handling
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+thiserror = "2.0"
+anyhow = "1.0"
+
+[lints.clippy]
+correctness = { level = "deny", priority = -1 }
+suspicious = { level = "deny", priority = -1 }
+perf = { level = "warn", priority = -1 }
+style = { level = "warn", priority = -1 }
+complexity = { level = "warn", priority = -1 }
+wildcard_imports = "warn"
+unused_self = "warn"
+print_stdout = "warn"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2
