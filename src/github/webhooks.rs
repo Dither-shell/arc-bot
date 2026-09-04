@@ -1,6 +1,8 @@
 //! GitHub Webhook receiver for real-time CI workflow runs, commits, PRs, and issues.
 
+use hmac::{Hmac, Mac};
 use serde::Deserialize;
+use sha2::Sha256;
 use std::{net::SocketAddr, sync::Arc};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
@@ -21,6 +23,8 @@ use crate::{
     error::{BotError, Result},
     github::resolve_emoji,
 };
+
+type HmacSha256 = Hmac<Sha256>;
 
 /// Payload model for GitHub `workflow_run` (CI Actions) events.
 #[derive(Debug, Deserialize)]
@@ -362,6 +366,7 @@ pub struct WebhookServerOptions<F1, F2, F3, F4> {
     pub http: Arc<Client>,
     pub cache: Option<Arc<InMemoryCache>>,
     pub guild_id: Option<Id<GuildMarker>>,
+    pub webhook_secret: Option<String>,
     pub get_ci_channel: F1,
     pub get_commits_channel: F2,
     pub get_prs_channel: F3,
@@ -395,6 +400,7 @@ where
     let http = opts.http;
     let cache = opts.cache;
     let guild_id = opts.guild_id;
+    let webhook_secret = opts.webhook_secret;
     let get_ci_channel = opts.get_ci_channel;
     let get_commits_channel = opts.get_commits_channel;
     let get_prs_channel = opts.get_prs_channel;
@@ -418,6 +424,7 @@ where
 
                 let http = Arc::clone(&http);
                 let cache_clone = cache.clone();
+                let secret_clone = webhook_secret.clone();
                 let ci_channel = get_ci_channel();
                 let commits_channel = get_commits_channel();
                 let prs_channel = get_prs_channel();
@@ -462,12 +469,16 @@ where
                         }
                     }
 
-                    let (headers, body) = if let Some(h_end) = header_end {
+                    let (headers, body_bytes, body) = if let Some(h_end) = header_end {
                         let h = String::from_utf8_lossy(&buf[..h_end - 4]).to_string();
-                        let b = String::from_utf8_lossy(&buf[h_end..]).to_string();
-                        (h, b)
+                        let body_end = content_length
+                            .map(|cl| (h_end + cl).min(buf.len()))
+                            .unwrap_or(buf.len());
+                        let raw = buf[h_end..body_end].to_vec();
+                        let b = String::from_utf8_lossy(&raw).to_string();
+                        (h, raw, b)
                     } else {
-                        (String::new(), String::new())
+                        (String::new(), Vec::new(), String::new())
                     };
 
                     let event_type = headers
@@ -475,6 +486,26 @@ where
                         .find(|l| l.to_ascii_lowercase().starts_with("x-github-event:"))
                         .and_then(|l| l.split_once(':').map(|(_, v)| v.trim().to_ascii_lowercase()))
                         .unwrap_or_default();
+
+                    if let Some(ref secret) = secret_clone {
+                        let signature = headers.lines().find_map(|l| {
+                            let (k, v) = l.split_once(':')?;
+                            if k.trim().eq_ignore_ascii_case("x-hub-signature-256") {
+                                Some(v.trim().to_string())
+                            } else {
+                                None
+                            }
+                        });
+                        let valid = signature
+                            .as_deref()
+                            .is_some_and(|s| verify_github_signature(secret, &body_bytes, s));
+                        if !valid {
+                            tracing::warn!(peer = %peer_addr, "Rejected webhook with missing/invalid signature");
+                            let response = "HTTP/1.1 401 Unauthorized\r\nContent-Length: 12\r\nConnection: close\r\n\r\nUnauthorized";
+                            let _ = socket.write_all(response.as_bytes()).await;
+                            return;
+                        }
+                    }
 
                     tracing::info!(peer = %peer_addr, event_type, "Received GitHub webhook");
 
@@ -579,4 +610,85 @@ where
     }
 
     Ok(())
+}
+
+/// Verify a GitHub `X-Hub-Signature-256` header (`sha256=<hex>`) against the
+/// raw request body. The comparison is constant-time via [`Hmac::verify_slice`].
+pub fn verify_github_signature(secret: &str, body: &[u8], signature_header: &str) -> bool {
+    let hex = signature_header.strip_prefix("sha256=").unwrap_or("");
+    let expected = match decode_hex(hex) {
+        Some(bytes) if bytes.len() == 32 => bytes,
+        _ => return false,
+    };
+    let mut mac = match HmacSha256::new_from_slice(secret.as_bytes()) {
+        Ok(mac) => mac,
+        Err(_) => return false,
+    };
+    mac.update(body);
+    mac.verify_slice(&expected).is_ok()
+}
+
+fn decode_hex(hex: &str) -> Option<Vec<u8>> {
+    if hex.len() % 2 != 0 {
+        return None;
+    }
+    let digits = hex.as_bytes();
+    let mut out = Vec::with_capacity(digits.len() / 2);
+    let mut i = 0;
+    while i < digits.len() {
+        out.push(hex_val(digits[i])? << 4 | hex_val(digits[i + 1])?);
+        i += 2;
+    }
+    Some(out)
+}
+
+fn hex_val(digit: u8) -> Option<u8> {
+    match digit {
+        b'0'..=b'9' => Some(digit - b'0'),
+        b'a'..=b'f' => Some(digit - b'a' + 10),
+        b'A'..=b'F' => Some(digit - b'A' + 10),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sign(secret: &str, body: &[u8]) -> String {
+        let mut mac =
+            HmacSha256::new_from_slice(secret.as_bytes()).expect("HMAC accepts any key length");
+        mac.update(body);
+        let bytes = mac.finalize().into_bytes();
+        let mut header = String::from("sha256=");
+        for b in bytes {
+            header.push_str(&format!("{b:02x}"));
+        }
+        header
+    }
+
+    #[test]
+    fn test_verify_rfc4231_vector() {
+        // RFC 4231 Test Case 1 for HMAC-SHA-256 (key = 0x0b x 20, data = "Hi There").
+        let secret = "\x0b".repeat(20);
+        let header = "sha256=b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7";
+        assert!(verify_github_signature(&secret, b"Hi There", header));
+    }
+
+    #[test]
+    fn test_verify_roundtrip_and_rejections() {
+        let secret = "correct-secret";
+        let body = br#"{"zen":"Keep it logically awesome."}"#;
+        let header = sign(secret, body);
+        assert!(verify_github_signature(secret, body, &header));
+        assert!(!verify_github_signature("wrong-secret", body, &header));
+        assert!(!verify_github_signature(secret, b"tampered", &header));
+        assert!(!verify_github_signature(
+            secret,
+            body,
+            "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"
+        ));
+        assert!(!verify_github_signature(secret, body, "sha256=zzzz"));
+        assert!(!verify_github_signature(secret, body, ""));
+    }
 }

@@ -80,6 +80,7 @@ pub async fn run(config: Config, shutdown_token: CancellationToken) -> Result<()
         let dynamic_channels = Arc::clone(&channels);
         let server_shutdown = shutdown_token.clone();
         let server_cache = Some(Arc::clone(&cache));
+        let server_secret = ctx.config.webhook_secret.clone();
 
         tokio::spawn(async move {
             let get_ci = {
@@ -104,6 +105,7 @@ pub async fn run(config: Config, shutdown_token: CancellationToken) -> Result<()
                 http,
                 cache: server_cache,
                 guild_id,
+                webhook_secret: server_secret,
                 get_ci_channel: get_ci,
                 get_commits_channel: get_commits,
                 get_prs_channel: get_prs,
