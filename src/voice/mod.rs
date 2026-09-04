@@ -107,11 +107,11 @@ async fn create_temp_channel(
 
     let channel_name = format!("{user_name}'s room");
 
-    // Locked on spawn: @everyone denied CONNECT, owner allowed CONNECT + MANAGE_CHANNELS
+    // Unlocked on spawn: everyone can join; the owner can lock it from the control panel
     let overwrites = vec![
         ChannelOverwrite {
-            allow: Permissions::empty(),
-            deny: Permissions::CONNECT,
+            allow: Permissions::CONNECT,
+            deny: Permissions::empty(),
             id: guild_id.cast(),
             kind: ChannelOverwriteType::Role,
         },
@@ -163,7 +163,7 @@ async fn create_temp_channel(
             channel_id: new_channel_id,
             guild_id,
             owner_id: user_id,
-            is_locked: true,
+            is_locked: false,
             is_ghosted: false,
             user_limit: 0,
             created_at: Instant::now(),
