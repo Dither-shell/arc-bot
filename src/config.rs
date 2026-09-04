@@ -79,6 +79,7 @@ impl Config {
 
         let webhook_port = env::var("GITHUB_WEBHOOK_PORT")
             .or_else(|_| env::var("WEBHOOK_PORT"))
+            .or_else(|_| env::var("PORT"))
             .ok()
             .and_then(|s| s.trim().parse::<u16>().ok());
 
