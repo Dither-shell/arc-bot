@@ -2,7 +2,7 @@
 //!
 //! Discord applications can own up to 2,000 emojis. Unlike guild emojis they
 //! do not consume any server's emoji slots, and the bot can use them in every
-//! guild it is installed in. We upload the bundled washed-palette icon set
+//! guild it is installed in. We upload the bundled accented duotone icon set
 //! once and cache the resulting IDs for `<:name:id>` mentions.
 
 use std::{
@@ -22,63 +22,63 @@ use twilight_model::id::{
 const ICONS: &[(&str, &[u8])] = &[
     (
         "pull_open",
-        include_bytes!("../../assets/github-icons/washed/pull_open.png"),
+        include_bytes!("../../assets/github-icons/accent/pull_open.png"),
     ),
     (
         "pull_draft",
-        include_bytes!("../../assets/github-icons/washed/pull_draft.png"),
+        include_bytes!("../../assets/github-icons/accent/pull_draft.png"),
     ),
     (
         "pull_merged",
-        include_bytes!("../../assets/github-icons/washed/pull_merged.png"),
+        include_bytes!("../../assets/github-icons/accent/pull_merged.png"),
     ),
     (
         "pull_closed",
-        include_bytes!("../../assets/github-icons/washed/pull_closed.png"),
+        include_bytes!("../../assets/github-icons/accent/pull_closed.png"),
     ),
     (
         "issue_open",
-        include_bytes!("../../assets/github-icons/washed/issue_open.png"),
+        include_bytes!("../../assets/github-icons/accent/issue_open.png"),
     ),
     (
         "issue_closed_completed",
-        include_bytes!("../../assets/github-icons/washed/issue_closed_completed.png"),
+        include_bytes!("../../assets/github-icons/accent/issue_closed_completed.png"),
     ),
     (
         "issue_closed_unplanned",
-        include_bytes!("../../assets/github-icons/washed/issue_closed_unplanned.png"),
+        include_bytes!("../../assets/github-icons/accent/issue_closed_unplanned.png"),
     ),
     (
         "commit",
-        include_bytes!("../../assets/github-icons/washed/commit.png"),
+        include_bytes!("../../assets/github-icons/accent/commit.png"),
     ),
     (
         "ci_passed",
-        include_bytes!("../../assets/github-icons/washed/ci_passed.png"),
+        include_bytes!("../../assets/github-icons/accent/ci_passed.png"),
     ),
     (
         "ci_failed",
-        include_bytes!("../../assets/github-icons/washed/ci_failed.png"),
+        include_bytes!("../../assets/github-icons/accent/ci_failed.png"),
     ),
     (
         "ci_cancelled",
-        include_bytes!("../../assets/github-icons/washed/ci_cancelled.png"),
+        include_bytes!("../../assets/github-icons/accent/ci_cancelled.png"),
     ),
     (
         "ci_running",
-        include_bytes!("../../assets/github-icons/washed/ci_running.png"),
+        include_bytes!("../../assets/github-icons/accent/ci_running.png"),
     ),
     (
         "ci_queued",
-        include_bytes!("../../assets/github-icons/washed/ci_queued.png"),
+        include_bytes!("../../assets/github-icons/accent/ci_queued.png"),
     ),
     (
         "ci_warning",
-        include_bytes!("../../assets/github-icons/washed/ci_warning.png"),
+        include_bytes!("../../assets/github-icons/accent/ci_warning.png"),
     ),
     (
         "heart",
-        include_bytes!("../../assets/github-icons/washed/heart.png"),
+        include_bytes!("../../assets/github-icons/accent/heart.png"),
     ),
 ];
 
