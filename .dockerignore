@@ -1,0 +1,8 @@
+target
+.git
+.github
+.env
+.env.*
+deepseek-server
+*.log
+.DS_Store
