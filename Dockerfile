@@ -13,6 +13,8 @@ RUN mkdir src \
     && rm -rf src
 
 COPY src ./src
+# Bundled icon assets are compiled in with include_bytes!.
+COPY assets ./assets
 # COPY preserves old mtimes; touch so Cargo definitely rebuilds the crate.
 RUN find src -type f -exec touch {} + \
     && cargo build --release
