@@ -2,8 +2,8 @@
 //!
 //! Discord applications can own up to 2,000 emojis. Unlike guild emojis they
 //! do not consume any server's emoji slots, and the bot can use them in every
-//! guild it is installed in. We upload the bundled monochrome icon set once
-//! and cache the resulting IDs for `<:name:id>` mentions.
+//! guild it is installed in. We upload the bundled washed-palette icon set
+//! once and cache the resulting IDs for `<:name:id>` mentions.
 
 use std::{
     collections::HashMap,
@@ -22,63 +22,63 @@ use twilight_model::id::{
 const ICONS: &[(&str, &[u8])] = &[
     (
         "pull_open",
-        include_bytes!("../../assets/github-icons/mono/pull_open.png"),
+        include_bytes!("../../assets/github-icons/washed/pull_open.png"),
     ),
     (
         "pull_draft",
-        include_bytes!("../../assets/github-icons/mono/pull_draft.png"),
+        include_bytes!("../../assets/github-icons/washed/pull_draft.png"),
     ),
     (
         "pull_merged",
-        include_bytes!("../../assets/github-icons/mono/pull_merged.png"),
+        include_bytes!("../../assets/github-icons/washed/pull_merged.png"),
     ),
     (
         "pull_closed",
-        include_bytes!("../../assets/github-icons/mono/pull_closed.png"),
+        include_bytes!("../../assets/github-icons/washed/pull_closed.png"),
     ),
     (
         "issue_open",
-        include_bytes!("../../assets/github-icons/mono/issue_open.png"),
+        include_bytes!("../../assets/github-icons/washed/issue_open.png"),
     ),
     (
         "issue_closed_completed",
-        include_bytes!("../../assets/github-icons/mono/issue_closed_completed.png"),
+        include_bytes!("../../assets/github-icons/washed/issue_closed_completed.png"),
     ),
     (
         "issue_closed_unplanned",
-        include_bytes!("../../assets/github-icons/mono/issue_closed_unplanned.png"),
+        include_bytes!("../../assets/github-icons/washed/issue_closed_unplanned.png"),
     ),
     (
         "commit",
-        include_bytes!("../../assets/github-icons/mono/commit.png"),
+        include_bytes!("../../assets/github-icons/washed/commit.png"),
     ),
     (
         "ci_passed",
-        include_bytes!("../../assets/github-icons/mono/ci_passed.png"),
+        include_bytes!("../../assets/github-icons/washed/ci_passed.png"),
     ),
     (
         "ci_failed",
-        include_bytes!("../../assets/github-icons/mono/ci_failed.png"),
+        include_bytes!("../../assets/github-icons/washed/ci_failed.png"),
     ),
     (
         "ci_cancelled",
-        include_bytes!("../../assets/github-icons/mono/ci_cancelled.png"),
+        include_bytes!("../../assets/github-icons/washed/ci_cancelled.png"),
     ),
     (
         "ci_running",
-        include_bytes!("../../assets/github-icons/mono/ci_running.png"),
+        include_bytes!("../../assets/github-icons/washed/ci_running.png"),
     ),
     (
         "ci_queued",
-        include_bytes!("../../assets/github-icons/mono/ci_queued.png"),
+        include_bytes!("../../assets/github-icons/washed/ci_queued.png"),
     ),
     (
         "ci_warning",
-        include_bytes!("../../assets/github-icons/mono/ci_warning.png"),
+        include_bytes!("../../assets/github-icons/washed/ci_warning.png"),
     ),
     (
         "heart",
-        include_bytes!("../../assets/github-icons/mono/heart.png"),
+        include_bytes!("../../assets/github-icons/washed/heart.png"),
     ),
 ];
 
