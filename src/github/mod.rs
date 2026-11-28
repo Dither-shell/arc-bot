@@ -1,6 +1,7 @@
 //! GitHub integration subsystem for Discord: entity mentions, commit previews, code slices, and edit/delete sync.
 
 pub mod client;
+pub mod emojis;
 pub mod linker;
 pub mod parser;
 pub mod webhooks;
@@ -29,6 +30,11 @@ pub fn resolve_emoji(
     guild_id: Option<Id<GuildMarker>>,
     name: &str,
 ) -> String {
+    // Bot-owned application emojis never consume a guild's emoji slots.
+    if let Some(mention) = emojis::resolve(name) {
+        return mention;
+    }
+
     let Some(c) = cache else {
         return format!(":{name}:");
     };

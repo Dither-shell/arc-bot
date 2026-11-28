@@ -34,6 +34,15 @@ pub async fn run(config: Config, shutdown_token: CancellationToken) -> Result<()
     // Register slash and context menu commands
     commands::register_commands(&http, application_id, guild_id).await?;
 
+    // Load or upload the bot-owned application emojis in the background.
+    // These do not use any guild's emoji slots.
+    {
+        let http = Arc::clone(&http);
+        tokio::spawn(async move {
+            github::emojis::sync(&http, application_id).await;
+        });
+    }
+
     // In-memory cache for guilds, channels, emojis, and voice states
     let cache = Arc::new(
         InMemoryCache::builder()

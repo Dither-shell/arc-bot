@@ -9,3 +9,6 @@ Thumbs.db
 
 # Local AI bridge, separate git repo
 deepseek-server/
+
+# Generated icon bundle
+assets/github-icons/*.zip
