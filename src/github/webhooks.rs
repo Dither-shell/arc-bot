@@ -467,6 +467,13 @@ where
                                 break;
                             }
                         }
+
+                        // Requests without a body (health checks, browsers) are
+                        // complete once the headers are in. Don't wait for the
+                        // peer to close the socket, or probes will time out.
+                        if header_end.is_some() && content_length.is_none() {
+                            break;
+                        }
                     }
 
                     let (headers, body_bytes, body) = if let Some(h_end) = header_end {
@@ -480,6 +487,20 @@ where
                     } else {
                         (String::new(), Vec::new(), String::new())
                     };
+
+                    // Respond immediately to health checks and other non-webhook
+                    // requests instead of trying to verify them as GitHub payloads.
+                    let method = headers
+                        .lines()
+                        .next()
+                        .and_then(|line| line.split_whitespace().next())
+                        .unwrap_or_default();
+                    if !method.eq_ignore_ascii_case("POST") {
+                        tracing::debug!(peer = %peer_addr, method, "HTTP probe");
+                        let response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\nConnection: close\r\n\r\nOK";
+                        let _ = socket.write_all(response.as_bytes()).await;
+                        return;
+                    }
 
                     let event_type = headers
                         .lines()
