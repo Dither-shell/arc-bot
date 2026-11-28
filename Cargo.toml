@@ -1,9 +1,9 @@
 [package]
-name = "loftie"
+name = "arc"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-authors = ["Loftie"]
+authors = ["Arc"]
 license = "MIT OR Apache-2.0"
 description = "High-performance, idiomatic Discord bot built on the twilight-rs ecosystem"
 
@@ -16,7 +16,7 @@ twilight-cache-inmemory = "0.17"
 twilight-util = { version = "0.17", features = ["builder"] }
 
 # Async runtime & utilities
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time", "fs"] }
 tokio-util = "0.7"
 futures-util = "0.3"
 
@@ -44,7 +44,6 @@ dashmap = "6.1"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 thiserror = "2.0"
-anyhow = "1.0"
 
 [lints.clippy]
 correctness = { level = "deny", priority = -1 }

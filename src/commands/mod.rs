@@ -1,3 +1,5 @@
+pub mod diff;
+pub mod issue;
 pub mod setchannel;
 pub mod settag;
 
@@ -28,6 +30,8 @@ pub fn all_commands() -> Vec<Command> {
     commands.push(setchannel::create_setchannel_command());
     commands.push(settag::create_settag_command());
     commands.push(close::create_close_command());
+    commands.push(diff::create_diff_command());
+    commands.push(issue::create_issues_command());
     commands
 }
 
@@ -146,6 +150,14 @@ pub async fn handle_interaction(
                     return close::handle_close_command(ctx, &interaction, command).await;
                 }
 
+                "diff" => {
+                    return diff::handle_diff_command(ctx, &interaction, command).await;
+                }
+
+                "issues" => {
+                    return issue::handle_issue_command(ctx, &interaction, command).await;
+                }
+
                 _ => components::ephemeral_response(format!("Unknown application command: {name}")),
             };
 
@@ -160,11 +172,14 @@ pub async fn handle_interaction(
         (
             InteractionType::ApplicationCommandAutocomplete,
             InteractionData::ApplicationCommand(command),
-        ) => {
-            if command.name == "settag" {
+        ) => match command.name.as_str() {
+            "settag" => {
                 return settag::handle_settag_autocomplete(ctx, &interaction, command).await;
             }
-        }
+            "diff" => return diff::handle_diff_autocomplete(ctx, &interaction, command).await,
+            "issues" => return issue::handle_issue_autocomplete(ctx, &interaction, command).await,
+            _ => {}
+        },
 
         // Message Components (Buttons & Select Menus)
         (InteractionType::MessageComponent, InteractionData::MessageComponent(component)) => {

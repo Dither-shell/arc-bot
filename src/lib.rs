@@ -1,4 +1,4 @@
-//! # Loftie
+//! # Arc
 //!
 //! A high-performance, idiomatic Discord bot built on the **twilight-rs** ecosystem.
 

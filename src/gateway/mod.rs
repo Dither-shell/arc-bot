@@ -182,6 +182,11 @@ pub async fn run_gateway(ctx: Arc<AppContext>, shutdown_token: CancellationToken
                                         DispatchEvent::MessageCreate(msg) => {
                                             let ctx = Arc::clone(&ctx);
                                             tokio::spawn(async move {
+                                                // Ignore messages from bots to prevent feedback loops
+                                                if msg.author.bot {
+                                                    return;
+                                                }
+
                                                 let active_channels = {
                                                     let ch = ctx.channels.read().await;
                                                     ch.github_channels.clone()

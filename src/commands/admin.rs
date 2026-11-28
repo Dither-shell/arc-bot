@@ -157,7 +157,7 @@ async fn handle_show_channels(ctx: &AppContext, interaction: &InteractionCreate)
     let channels_state = ctx.channels.read().await;
 
     let content = format!(
-        "## 🛠️ Loftie Configured Channels\n\n\
+        "## 🛠️ Arc Configured Channels\n\n\
         • **GitHub Mentions**: {}\n\
         • **Help Forum**: {}\n\
         • **Voice Hub**: {}\n\

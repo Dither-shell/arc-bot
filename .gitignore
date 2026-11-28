@@ -1,7 +1,11 @@
 /target
+/data
 .env
 .env.*
 !.env.example
 *.log
 .DS_Store
 Thumbs.db
+
+# Local AI bridge, separate git repo
+deepseek-server/

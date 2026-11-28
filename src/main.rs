@@ -9,7 +9,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     dotenvy::dotenv().ok();
     tracing_subscriber::fmt::init();
 
-    let config = loftie::Config::from_env()?;
+    let config = arc::Config::from_env()?;
     let shutdown_token = CancellationToken::new();
 
     let shutdown_signal = shutdown_token.clone();
@@ -20,7 +20,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         }
     });
 
-    loftie::run(config, shutdown_token).await?;
+    arc::run(config, shutdown_token).await?;
 
     Ok(())
 }

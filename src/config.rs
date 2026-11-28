@@ -45,7 +45,7 @@ impl Default for PresenceConfig {
         Self {
             status: Status::Online,
             activity_type: ActivityType::Playing,
-            activity_name: Some("Loftie".to_string()),
+            activity_name: Some("Arc".to_string()),
             mobile: true,
         }
     }
@@ -130,7 +130,7 @@ impl Config {
         let activity_name = env::var("BOT_ACTIVITY_NAME")
             .ok()
             .filter(|s| !s.trim().is_empty())
-            .or_else(|| Some("Loftie".to_string()));
+            .or_else(|| Some("Arc".to_string()));
 
         let mobile = env::var("BOT_MOBILE_PRESENCE")
             .map(|v| v.eq_ignore_ascii_case("true") || v == "1")
@@ -247,7 +247,7 @@ mod tests {
         let presence = PresenceConfig::default();
         assert_eq!(presence.status, Status::Online);
         assert_eq!(presence.activity_type, ActivityType::Playing);
-        assert_eq!(presence.activity_name, Some("Loftie".to_string()));
+        assert_eq!(presence.activity_name, Some("Arc".to_string()));
         assert!(presence.mobile);
     }
 }

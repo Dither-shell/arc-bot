@@ -44,15 +44,19 @@ pub fn resolve_emoji(
                 }
             }
         }
-    } else {
-        for guild in c.iter().guilds() {
-            if let Some(guild_emojis) = c.guild_emojis(guild.id()) {
-                for emoji_id in guild_emojis.iter() {
-                    if let Some(emoji) = c.emoji(*emoji_id) {
-                        if emoji.name() == name {
-                            let prefix = if emoji.animated() { "a" } else { "" };
-                            return format!("<{prefix}:{name}:{}>", emoji.id());
-                        }
+    }
+
+    // Fallback: search all other guilds in cache
+    for guild in c.iter().guilds() {
+        if Some(guild.id()) == guild_id {
+            continue;
+        }
+        if let Some(guild_emojis) = c.guild_emojis(guild.id()) {
+            for emoji_id in guild_emojis.iter() {
+                if let Some(emoji) = c.emoji(*emoji_id) {
+                    if emoji.name() == name {
+                        let prefix = if emoji.animated() { "a" } else { "" };
+                        return format!("<{prefix}:{name}:{}>", emoji.id());
                     }
                 }
             }
@@ -108,13 +112,18 @@ pub fn format_issue_pr(
     let escaped_title = escape_markdown(&data.title);
     let mut out = format!(
         "{emoji} **{kind} [#{}]({}):** {escaped_title}\n",
-        data.number, data.html_url
+        data.number,
+        format_args!("<{}>", data.html_url)
     );
 
     let subtext_user = if data.author_url.is_empty() {
         format!("`@{}`", data.author_login)
     } else {
-        format!("[@{}]({})", data.author_login, data.author_url)
+        format!(
+            "[@{}]({})",
+            data.author_login,
+            format_args!("<{}>", data.author_url)
+        )
     };
 
     let timestamp_str = if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(&data.created_at) {
@@ -125,16 +134,18 @@ pub fn format_issue_pr(
     };
 
     out.push_str(&format!(
-        "-# by {subtext_user} in [{owner}/{repo}](https://github.com/{owner}/{repo}){timestamp_str}"
+        "-# by {subtext_user} in [`{owner}/{repo}`](<https://github.com/{owner}/{repo}>){timestamp_str}"
     ));
 
     if data.is_pull_request {
         if let (Some(add), Some(del), Some(files)) =
             (data.additions, data.deletions, data.changed_files)
         {
-            out.push_str(&format!(
-                "\n-# diff size: +{add} -{del} ({files} files changed)"
-            ));
+            if files > 0 && (add > 0 || del > 0) {
+                out.push_str(&format!(
+                    "\n-# diff size: `+{add}` `-{del}` ({files} files changed)"
+                ));
+            }
         }
     } else if !data.labels.is_empty() {
         let label_count = data.labels.len();

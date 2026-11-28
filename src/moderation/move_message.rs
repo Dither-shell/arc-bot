@@ -29,7 +29,7 @@ use twilight_util::builder::{InteractionResponseDataBuilder, command::CommandBui
 
 use crate::components::ephemeral_response;
 
-pub const WEBHOOK_NAME: &str = "Loftie Moderator";
+pub const WEBHOOK_NAME: &str = "Arc Moderator";
 
 #[derive(Debug, Clone)]
 pub struct PendingMove {
