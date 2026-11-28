@@ -2,7 +2,7 @@
 //!
 //! Discord applications can own up to 2,000 emojis. Unlike guild emojis they
 //! do not consume any server's emoji slots, and the bot can use them in every
-//! guild it is installed in. We upload the bundled accented duotone icon set
+//! guild it is installed in. We upload the bundled accented icon set
 //! once and cache the resulting IDs for `<:name:id>` mentions.
 
 use std::{
